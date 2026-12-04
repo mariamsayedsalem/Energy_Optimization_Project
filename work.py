@@ -1,0 +1,52 @@
+import pandas as pd
+import numpy as np
+import cvxpy as cp
+
+df = pd.read_csv("HomeC.csv", low_memory=False)
+df["time"] = pd.to_numeric(df["time"], errors="coerce")
+df = df.dropna(subset=["time", "use [kW]"])
+
+df["time"] = pd.to_datetime(df["time"], unit="s")
+hourly = df.set_index("time").resample("1h").mean(numeric_only=True)
+
+start = hourly[hourly.index.hour == 0].index[0]
+day_data = hourly.loc[start : start + pd.Timedelta(hours=23)].copy()
+
+hours = day_data.index.hour.values
+x_base = day_data["use [kW]"].values
+x_min = (day_data["Fridge [kW]"] + day_data["Furnace 1 [kW]"]).values
+x_max = np.full(24, 3.5)
+
+prices = []
+for h in hours:
+    if h < 7 or h >= 22:
+        prices.append(0.12)
+    elif 16 <= h <= 20:
+        prices.append(0.32)
+    else:
+        prices.append(0.18)
+p = np.array(prices)
+
+clean_df = pd.DataFrame({
+    "hour": hours,
+    "consumption": np.round(x_base, 4),
+    "essential_min": np.round(x_min, 4),
+    "price": p
+})
+clean_df.to_csv("clean_24h_energy.csv", index=False)
+
+x = cp.Variable(24)
+objective = cp.Minimize(p @ x)
+constraints = [
+    x >= x_min,
+    x <= x_max,
+    cp.sum(x) == np.sum(x_base)
+]
+
+prob = cp.Problem(objective, constraints)
+prob.solve()
+
+print("Original Cost:", round(np.sum(p * x_base), 2))
+print("Optimized Cost:", round(prob.value, 2))
+print("Is Convex (DCP):", prob.is_dcp())
+print("Status:", prob.status)
