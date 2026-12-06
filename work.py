@@ -50,3 +50,42 @@ print("Original Cost:", round(np.sum(p * x_base), 2))
 print("Optimized Cost:", round(prob.value, 2))
 print("Is Convex (DCP):", prob.is_dcp())
 print("Status:", prob.status)
+
+#  Determine Convexity
+
+
+print("\nCONVEXITY ANALYSIS ")
+
+
+print("\n1. Objective Function:")
+print("f(x) = p^T x")
+
+print("Type: Linear Function")
+print("Convexity: Convex")
+
+
+print("\n2. Inequality Constraints:")
+
+print("Constraint 1: x >= x_min")
+print("Type: Linear Inequality")
+print("Convexity: Convex")
+
+print("\nConstraint 2: x <= x_max")
+print("Type: Linear Inequality")
+print("Convexity: Convex")
+
+print("\n3. Equality Constraint:")
+
+print("sum(x) = sum(x_base)")
+print("Type: Linear Equality")
+print("Convexity: Convex Feasible Set")
+
+
+print("\n4. Overall Problem:")
+
+print("Is DCP:", prob.is_dcp())
+
+if prob.is_dcp():
+    print("Conclusion: The optimization problem is CONVEX.")
+else:
+    print("Conclusion: The problem is not DCP compliant.")
