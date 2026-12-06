@@ -89,3 +89,49 @@ if prob.is_dcp():
     print("Conclusion: The optimization problem is CONVEX.")
 else:
     print("Conclusion: The problem is not DCP compliant.")
+    
+# Mathematical Justification
+
+print("\nMATHEMATICAL JUSTIFICATION")
+
+print("""
+1. Objective Function:
+
+f(x) = p^T x
+
+Since the objective function is linear,
+it satisfies the convexity condition:
+
+f(lambda*x + (1-lambda)*y)
+= lambda*f(x) + (1-lambda)*f(y)
+
+Therefore, the objective function is convex.
+
+
+2. Inequality Constraints:
+
+x >= x_min
+x <= x_max
+
+Both constraints are linear inequalities.
+Their feasible regions are convex sets.
+
+
+3. Equality Constraint:
+
+sum(x) = sum(x_base)
+
+This is an affine equality constraint.
+Therefore, its feasible region is convex.
+
+
+4. Overall Conclusion:
+
+The objective function is convex.
+All constraints define convex feasible sets.
+
+The intersection of convex sets is convex.
+
+Therefore, the overall optimization problem
+is a Convex Optimization Problem.
+""")
